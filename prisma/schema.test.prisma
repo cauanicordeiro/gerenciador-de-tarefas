@@ -1,0 +1,94 @@
+// Schema de TESTES — SQLite (mesmos modelos do schema.prisma).
+// Usado apenas pela suíte Jest, para rodar sem um PostgreSQL disponível. Os campos role/status/priority são String validados
+// na aplicação (Zod + constantes em src/lib/constants.ts), o que mantém os
+// dois bancos idênticos sem depender de enums nativos.
+
+generator client {
+  output   = "../node_modules/.prisma/client-test"
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(uuid())
+  name         String
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  role         String   @default("member") // "admin" | "member"
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  memberships   TeamMember[]
+  createdTasks  Task[]        @relation("TaskCreator")
+  assignedTasks Task[]        @relation("TaskAssignee")
+  history       TaskHistory[]
+
+  @@map("users")
+}
+
+model Team {
+  id          String   @id @default(uuid())
+  name        String
+  description String?
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  members TeamMember[]
+  tasks   Task[]
+
+  @@map("teams")
+}
+
+model TeamMember {
+  id       String   @id @default(uuid())
+  teamId   String   @map("team_id")
+  userId   String   @map("user_id")
+  joinedAt DateTime @default(now()) @map("joined_at")
+
+  team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([teamId, userId])
+  @@map("team_members")
+}
+
+model Task {
+  id           String   @id @default(uuid())
+  title        String
+  description  String?
+  status       String   @default("pending") // "pending" | "in_progress" | "completed"
+  priority     String   @default("medium") // "low" | "medium" | "high"
+  teamId       String   @map("team_id")
+  assignedToId String?  @map("assigned_to_id")
+  createdById  String   @map("created_by_id")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  team       Team          @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  assignedTo User?         @relation("TaskAssignee", fields: [assignedToId], references: [id], onDelete: SetNull)
+  createdBy  User          @relation("TaskCreator", fields: [createdById], references: [id])
+  history    TaskHistory[]
+
+  @@index([teamId, status])
+  @@map("tasks")
+}
+
+model TaskHistory {
+  id          String   @id @default(uuid())
+  taskId      String   @map("task_id")
+  field       String // campo alterado: title, description, status, priority, assignedTo, created
+  oldValue    String?  @map("old_value")
+  newValue    String?  @map("new_value")
+  changedById String   @map("changed_by_id")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  task      Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  changedBy User @relation(fields: [changedById], references: [id])
+
+  @@index([taskId, createdAt])
+  @@map("tasks_history")
+}
