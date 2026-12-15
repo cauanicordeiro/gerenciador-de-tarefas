@@ -8,7 +8,7 @@
 
 Projeto do nível 10 (Node.js) da formação FullStack da Rocketseat, feito por **caucode_** 💛
 
-🔗 **Deploy:** _em breve — o link público será adicionado aqui_
+🔗 **Deploy:** https://devchat.alwaysdata.net/tarefas — health check em https://devchat.alwaysdata.net/tarefas/health
 
 </div>
 
@@ -35,6 +35,7 @@ Uma API de gerenciamento de tarefas em times, pensada como um produto real de co
 | Banco de dados | PostgreSQL · Prisma ORM (migrations versionadas) |
 | Testes | Jest · Supertest · SQLite (banco de testes) |
 | Infra | Docker (multi-stage) · docker-compose |
+| Deploy | alwaysdata · GitHub Actions |
 
 ## Como rodar
 
@@ -74,9 +75,20 @@ npm test
 
 A suíte roda contra um banco SQLite temporário (schema espelhado em `prisma/schema.test.prisma`), então não precisa de PostgreSQL para testar.
 
+## Deploy
+
+API publicada na [alwaysdata](https://www.alwaysdata.com) (plano gratuito):
+
+- **URL pública:** https://devchat.alwaysdata.net/tarefas
+- **Health check:** https://devchat.alwaysdata.net/tarefas/health
+- **Banco:** PostgreSQL hospedado na alwaysdata — migrations e seed são aplicados a cada deploy
+- **Pipeline:** GitHub Actions (`.github/workflows/deploy-alwaysdata.yml`) — build, migrations, seed e publicação a cada push na `main`
+
+Como a hospedagem entrega o caminho completo (`/tarefas/...`), em produção a API é montada sob o prefixo `/tarefas` pelo `deploy-wrapper.cjs`. Localmente nada muda: `npm run dev` continua servindo na raiz.
+
 ## Endpoints
 
-Base: `http://localhost:3333` · Autenticação: header `Authorization: Bearer <token>` (exceto cadastro, login e health).
+Base em produção: `https://devchat.alwaysdata.net/tarefas` · Base local: `http://localhost:3333` · Autenticação: header `Authorization: Bearer <token>` (exceto cadastro, login e health).
 
 | Método | Rota | Quem pode | Descrição |
 | --- | --- | --- | --- |
