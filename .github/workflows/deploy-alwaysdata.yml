@@ -46,7 +46,7 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq sshpass
           sshpass -e scp -o StrictHostKeyChecking=no tarefas-app.tar.gz devchat@ssh-devchat.alwaysdata.net:~/tarefas-app.tar.gz
-          sshpass -e ssh -o StrictHostKeyChecking=no devchat@ssh-devchat.alwaysdata.net "mkdir -p ~/tarefas-app && tar -xzf ~/tarefas-app.tar.gz -C ~/tarefas-app && rm ~/tarefas-app.tar.gz && (pkill -f tarefas-app/deploy-wrapper.cjs || true)"
+          sshpass -e ssh -o StrictHostKeyChecking=no devchat@ssh-devchat.alwaysdata.net "mkdir -p ~/tarefas-app && tar -xzf ~/tarefas-app.tar.gz -C ~/tarefas-app && rm ~/tarefas-app.tar.gz && (pkill -f '[t]arefas-app/deploy-wrapper.cjs' || true)"
       - name: Verificar health
         run: |
           for i in $(seq 1 25); do
